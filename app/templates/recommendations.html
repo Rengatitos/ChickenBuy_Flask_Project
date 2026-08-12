@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Recomendaciones de compra</h1>
+<div class="cards">
+{% for item in products %}
+<div class="card">
+  <h2>{{ item.product.name }}</h2>
+  <p>Última recomendación: {% if item.latest %}<strong>{{ '%.3f'|format(item.latest.recommended_quantity) }} {{ item.product.unit }}</strong>{% else %}Sin historial{% endif %}</p>
+  <a class="button" href="{{ url_for('purchase.get_purchase_recommendation', product_id=item.product.id) }}">Generar recomendación (API)</a>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

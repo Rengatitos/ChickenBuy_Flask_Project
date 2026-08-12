@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Registrar venta</h1>
+<div class="card">
+<form method="post" action="{{ url_for('sales.record_sale') }}">
+  <label>Producto<select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ p.unit }})</option>{% endfor %}</select></label>
+  <label>Cantidad<input type="number" name="quantity" step="0.001" min="0.001" required></label>
+  <label>Fecha<input type="date" name="sale_date" value="{{ today }}" required></label>
+  <button type="submit">Guardar venta</button>
+</form>
+</div>
+{% endblock %}

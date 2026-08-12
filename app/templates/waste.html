@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Registrar merma</h1>
+<div class="card">
+<form method="post" action="{{ url_for('waste.record_waste') }}">
+  <label>Producto<select name="product_id" required>{% for p in products %}<option value="{{ p.id }}">{{ p.name }} ({{ p.unit }})</option>{% endfor %}</select></label>
+  <label>Cantidad<input type="number" name="quantity" step="0.001" min="0.001" required></label>
+  <label>Motivo<input type="text" name="reason" maxlength="255" required></label>
+  <label>Fecha<input type="date" name="waste_date" value="{{ today }}" required></label>
+  <button type="submit">Guardar merma</button>
+</form>
+</div>
+{% endblock %}

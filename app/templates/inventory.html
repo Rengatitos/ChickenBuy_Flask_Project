@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dashboard de inventario</h1>
+<div class="table-wrap"><table>
+<thead><tr><th>Producto</th><th>Stock</th><th>Consumo diario</th><th>Días de stock</th><th>Estado</th></tr></thead>
+<tbody>
+{% for item in items %}
+<tr><td>{{ item.product.name }}</td><td>{{ '%.3f'|format(item.current_inventory) }} {{ item.product.unit }}</td><td>{{ '%.3f'|format(item.average_daily_consumption) }}</td><td>{% if item.estimated_days_of_stock is none %}No disponible{% else %}{{ '%.2f'|format(item.estimated_days_of_stock) }}{% endif %}</td><td><span class="badge {{ item.status|lower }}">{{ item.status }}</span></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

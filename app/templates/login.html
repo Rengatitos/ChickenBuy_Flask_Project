@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-card">
+  <h1>ChickenBuy</h1>
+  <p>Control de inventario y recomendación de compras.</p>
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('auth.login') }}">
+    <label>Correo<input type="email" name="email" required autocomplete="username"></label>
+    <label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit">Ingresar</button>
+  </form>
+  <div class="hint"><strong>Usuarios de desarrollo</strong><br>Consulta README.md para las credenciales generadas por seed.py.</div>
+</div>
+{% endblock %}

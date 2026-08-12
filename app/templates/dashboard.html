@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="dashboard-hero card">
+  <div>
+    <p class="eyebrow">Resumen operativo</p>
+    <h1>Dashboard de ChickenBuy</h1>
+    <p class="hero-copy">Vista unificada de inventario, consumo, riesgo de stock y accesos rápidos para el rol {{ user.role.value.replace('_', ' ')|lower }}.</p>
+  </div>
+  <div class="hero-meta">
+    <span class="meta-label">Usuario</span>
+    <strong>{{ user.name }}</strong>
+    <span class="meta-label">Rol</span>
+    <strong>{{ user.role.value.replace('_', ' ')|title }}</strong>
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <article class="kpi-card">
+    <span>Productos activos</span>
+    <strong>{{ summary.product_count }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span>Inventario total</span>
+    <strong>{{ '%.3f'|format(summary.total_inventory) }}</strong>
+  </article>
+  <article class="kpi-card danger">
+    <span>Críticos</span>
+    <strong>{{ summary.critical_count }}</strong>
+  </article>
+  <article class="kpi-card warning">
+    <span>En riesgo</span>
+    <strong>{{ summary.at_risk_count }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span>Consumo diario acumulado</span>
+    <strong>{{ '%.3f'|format(summary.average_daily_consumption) }}</strong>
+  </article>
+  <article class="kpi-card">
+    <span>Recomendaciones generadas</span>
+    <strong>{{ summary.recommendation_count }}</strong>
+  </article>
+</section>
+
+<section class="action-grid">
+  {% if session.get('role') == 'POLLERIA_MANAGER' %}
+  <a class="action-card" href="{{ url_for('sales.sales_page') }}">
+    <span>Registrar ventas</span>
+    <strong>Entrada rápida de operación</strong>
+    <p>Actualiza inventario y mantiene el historial de ventas.</p>
+  </a>
+  <a class="action-card" href="{{ url_for('waste.waste_page') }}">
+    <span>Registrar merma</span>
+    <strong>Control de desperdicio</strong>
+    <p>Reduce inventario y conserva trazabilidad de mermas.</p>
+  </a>
+  {% elif session.get('role') == 'INVENTORY_MANAGER' %}
+  <a class="action-card" href="{{ url_for('inventory.inventory_dashboard') }}">
+    <span>Inventario</span>
+    <strong>Monitoreo de stock</strong>
+    <p>Revisa consumo, días de stock y alertas de riesgo.</p>
+  </a>
+  {% elif session.get('role') == 'PURCHASING_MANAGER' %}
+  <a class="action-card" href="{{ url_for('purchase.recommendations_page') }}">
+    <span>Recomendaciones</span>
+    <strong>Decisiones de compra</strong>
+    <p>Consulta los últimos cálculos de reposición por producto.</p>
+  </a>
+  {% endif %}
+</section>
+
+<section class="card section-block">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Detalle por producto</p>
+      <h2>Estado actual y trazabilidad reciente</h2>
+    </div>
+    <p class="section-note">Se muestran el stock actual, el consumo calculado, los últimos movimientos y la última recomendación si existe.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Stock</th>
+          <th>Consumo diario</th>
+          <th>Días de stock</th>
+          <th>Estado</th>
+          <th>Última venta</th>
+          <th>Última merma</th>
+          <th>Última recomendación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <strong>{{ item.product.name }}</strong><br>
+            <span class="muted">{{ item.product.unit }}</span>
+          </td>
+          <td>{{ '%.3f'|format(item.analysis.current_inventory) }} {{ item.product.unit }}</td>
+          <td>{{ '%.3f'|format(item.analysis.average_daily_consumption) }}</td>
+          <td>
+            {% if item.analysis.estimated_days_of_stock is none %}
+              No disponible
+            {% else %}
+              {{ '%.2f'|format(item.analysis.estimated_days_of_stock) }}
+            {% endif %}
+          </td>
+          <td><span class="badge {{ item.analysis.status|lower }}">{{ item.analysis.status }}</span></td>
+          <td>
+            {% if item.latest_sale %}
+              {{ item.latest_sale.sale_date.strftime('%Y-%m-%d') }}<br>
+              <span class="muted">{{ '%.3f'|format(item.latest_sale.quantity) }}</span>
+            {% else %}
+              Sin ventas
+            {% endif %}
+          </td>
+          <td>
+            {% if item.latest_waste %}
+              {{ item.latest_waste.waste_date.strftime('%Y-%m-%d') }}<br>
+              <span class="muted">{{ '%.3f'|format(item.latest_waste.quantity) }}</span>
+            {% else %}
+              Sin mermas
+            {% endif %}
+          </td>
+          <td>
+            {% if item.latest_recommendation %}
+              {{ '%.3f'|format(item.latest_recommendation.recommended_quantity) }} {{ item.product.unit }}<br>
+              <span class="muted">{{ item.latest_recommendation.generated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            {% else %}
+              Sin historial
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

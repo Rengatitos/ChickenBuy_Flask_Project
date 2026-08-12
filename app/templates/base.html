@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'ChickenBuy' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="{{ url_for('index') }}">ChickenBuy</a></div>
+  {% if session.get('user_id') %}
+  <nav>
+    <a href="{{ url_for('inventory.dashboard') }}">Dashboard</a>
+    {% if session.get('role') in ['POLLERIA_MANAGER', 'INVENTORY_MANAGER'] %}<a href="{{ url_for('inventory.inventory_dashboard') }}">Inventario</a>{% endif %}
+    {% if session.get('role') == 'POLLERIA_MANAGER' %}<a href="{{ url_for('sales.sales_page') }}">Ventas</a><a href="{{ url_for('waste.waste_page') }}">Merma</a>{% endif %}
+    {% if session.get('role') == 'PURCHASING_MANAGER' %}<a href="{{ url_for('purchase.recommendations_page') }}">Recomendaciones</a>{% endif %}
+    <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form"><button type="submit" class="link-button">Cerrar sesión</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% if request.args.get('success') %}<div class="alert success">{{ request.args.get('success') }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
